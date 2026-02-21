@@ -1,6 +1,10 @@
 import express from 'express';
 import { ENV } from './lib/env.js';
 import path from 'path';
+import { connectDB } from './lib/db.js';
+import dns from 'dns';
+dns.setServers(['8.8.8.8', '8.8.4.4']);
+
 
 const app = express();
 
@@ -20,4 +24,15 @@ if(ENV.NODE_ENV === 'production'){
 
 }
 
-app.listen(ENV.PORT, () => console.log(`Server started at port ${ENV.PORT}`))
+
+const startServer = async () => {
+    try{
+        await connectDB()
+        app.listen(ENV.PORT, () => console.log(`Server started at port ${ENV.PORT}`))
+    }catch(err){
+        console.error("Failed to start server:", err.message)
+    }
+}
+
+startServer()
+
